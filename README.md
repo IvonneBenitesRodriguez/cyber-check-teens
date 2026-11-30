@@ -41,7 +41,7 @@ HTML, CSS and vanilla JavaScript.
 
 ## Authors 
 
-**Ivonne Benites Rodriguez**, MSc Cybersecurity.
+**Ivonne Benites Rodriguez**, MSc Cybersecurity.</br>
 **Rafika Tijani**, Full-Stack Developer.
 
 Made for a volunteer workshop at ReDI School of Digital Integration, Berlin, co-presented with Rafika Tijani (Full-Stack Developer).

@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cybersicherheit – Erkennen. Abwehren. Sicher bleiben.</title>
+<meta name="description" content="Interaktive Übersicht für Jugendliche: Phishing, Malware, Hacking, Cybermobbing und Cybergrooming – was ist das, wie sieht es aus, wie schützt du dich?">
+<style>
+:root{
+  --bg:#0A0E17; --panel:#111827; --panel2:#1A2232; --line:#2A3446;
+  --text:#F3F6FA; --muted:#9AA6B8; --teal:#58ADC5; --orange:#EA5B25; --green:#39D353;
+  --cream:#F6F0E3; --ink:#1A1F2B; --ink2:#5B6372;
+  --mono:ui-monospace,"SF Mono","Cascadia Code",Consolas,"DejaVu Sans Mono",monospace;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);line-height:1.5}
+body{min-height:100vh;display:flex;flex-direction:column}
+a{color:var(--teal)}
+.wrap{width:min(1200px,100% - 32px);margin:0 auto}
+
+header.top{padding:28px 0 8px}
+.kicker{font-family:var(--mono);color:var(--teal);font-size:15px;margin:0}
+h1{font-size:clamp(34px,6vw,64px);line-height:1.05;margin:6px 0 6px;letter-spacing:-.02em}
+.sub{color:var(--muted);font-size:clamp(16px,2vw,20px);margin:0}
+.hint{display:inline-flex;align-items:center;gap:10px;margin-top:16px;padding:8px 14px;border:1px solid var(--line);
+  border-radius:999px;color:var(--text);font-size:15px;background:var(--panel)}
+.hint b{color:var(--orange)}
+
+/* stage keeps the 16:9 scene and positions chips in % */
+.stage{position:relative;width:100%;aspect-ratio:16/9;margin:18px 0 8px;border-radius:18px;overflow:hidden;
+  background:
+    linear-gradient(var(--bg),var(--bg)) padding-box,
+    linear-gradient(rgba(88,173,197,.06) 1px,transparent 1px) 0 0/40px 40px,
+    linear-gradient(90deg,rgba(88,173,197,.06) 1px,transparent 1px) 0 0/40px 40px;
+  border:1px solid var(--line);container-type:inline-size}
+.stage::before{content:"";position:absolute;inset:0;
+  background:linear-gradient(rgba(88,173,197,.06) 1px,transparent 1px) 0 0/3.2cqw 3.2cqw,
+             linear-gradient(90deg,rgba(88,173,197,.06) 1px,transparent 1px) 0 0/3.2cqw 3.2cqw}
+canvas.rain{position:absolute;inset:0;width:100%;height:100%}
+svg.scene,svg.links{position:absolute;inset:0;width:100%;height:100%}
+svg.links line{stroke:var(--orange);stroke-width:2.5;stroke-dasharray:6 6;opacity:.75}
+
+.chip{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:.6em;
+  font:700 clamp(12px,1.7cqw,26px)/1 var(--sans);color:var(--text);background:var(--panel);
+  border:3px solid var(--orange);border-radius:.55em;padding:.75em 1.1em;cursor:pointer;white-space:nowrap;
+  box-shadow:0 0 0 0 rgba(234,91,37,.5);animation:pulse 2.6s infinite;transition:transform .15s,background .15s}
+.chip .dot{width:.55em;height:.55em;border-radius:50%;background:var(--orange);flex:none}
+.chip:hover,.chip:focus-visible{background:#22161A;transform:translate(-50%,-50%) scale(1.07);outline:none}
+.chip:focus-visible{box-shadow:0 0 0 4px var(--teal)}
+.chip.seen{border-color:var(--teal)} .chip.seen .dot{background:var(--teal)}
+.chip:nth-of-type(2){animation-delay:.5s}.chip:nth-of-type(3){animation-delay:1s}
+.chip:nth-of-type(4){animation-delay:1.5s}.chip:nth-of-type(5){animation-delay:2s}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(234,91,37,.45)}70%{box-shadow:0 0 0 1.2cqw rgba(234,91,37,0)}100%{box-shadow:0 0 0 0 rgba(234,91,37,0)}}
+
+.progress{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:15px;margin:6px 0 0}
+.bar{flex:1;max-width:260px;height:8px;background:var(--panel2);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--teal);transition:width .4s}
+.done{display:none;margin:14px 0 0;padding:14px 18px;border-radius:14px;background:rgba(57,211,83,.1);border:1px solid var(--green);font-weight:600}
+.done.show{display:block}
+
+/* list for small screens */
+.list{display:none;gap:10px;margin:12px 0 0;padding:0;list-style:none}
+.list button{width:100%;text-align:left;font:700 17px var(--sans);color:var(--text);background:var(--panel);
+  border:2px solid var(--orange);border-radius:12px;padding:14px 16px;cursor:pointer}
+@media (max-width:640px){.chip{display:none}svg.links{display:none}.list{display:grid}}
+
+/* dialog */
+dialog{width:min(760px,100% - 24px);max-height:min(88vh,900px);padding:0;border:1px solid var(--line);border-radius:20px;
+  background:var(--panel);color:var(--text);box-shadow:0 30px 80px rgba(0,0,0,.6)}
+dialog::backdrop{background:rgba(5,7,12,.72);backdrop-filter:blur(3px)}
+dialog[open]{animation:pop .2s ease-out}
+@keyframes pop{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
+.dhead{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:22px 24px 14px;border-bottom:1px solid var(--line)}
+.dhead p{margin:0;font-family:var(--mono);color:var(--orange);font-size:14px}
+.dhead h2{margin:4px 0 0;font-size:clamp(26px,4vw,36px);line-height:1.1}
+.close{flex:none;width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--text);
+  font-size:22px;cursor:pointer}
+.close:hover,.close:focus-visible{border-color:var(--teal);outline:none}
+.dbody{padding:18px 24px 24px;overflow:auto;max-height:calc(min(88vh,900px) - 100px)}
+.sec{margin:0 0 18px}
+.sec h3{margin:0 0 6px;font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--teal)}
+.sec p{margin:0;font-size:17px}
+.what{font-size:19px!important}
+.phone{background:var(--cream);color:var(--ink);border-radius:18px;padding:14px;border:6px solid #05070C}
+.phone .from{display:flex;align-items:center;gap:10px;padding:0 4px 10px;border-bottom:1px solid #E1D7C2;margin-bottom:10px}
+.phone .av{width:30px;height:30px;border-radius:50%;background:var(--orange);flex:none}
+.phone .from b{display:block;font-size:15px}.phone .from small{color:var(--ink2);font-size:12px}
+.msg{background:#fff;border:1px solid #D8CDB6;border-radius:14px;padding:9px 12px;margin:0 0 8px;max-width:90%;font-size:15px}
+.msg.me{margin-left:auto;background:#CFE7EE}
+.msg .link{color:#C2410C;font-family:var(--mono);font-size:14px;word-break:break-all}
+.flags{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.flags li{background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:15px}
+.flags li::before{content:"⚑ ";color:var(--orange)}
+.defend{background:rgba(88,173,197,.1);border:1px solid var(--teal);border-radius:14px;padding:14px 16px}
+.defend h3{color:var(--teal)}
+.defend ul{margin:6px 0 0;padding-left:0;list-style:none}
+.defend li{margin:6px 0;font-size:16px;display:flex;gap:10px}
+.defend li b{flex:none;min-width:1.6em;height:1.6em;border-radius:8px;background:var(--teal);color:var(--bg);display:grid;place-items:center;font-size:14px;padding:0 .3em}
+.note{margin-top:14px;font-weight:700;color:var(--orange)}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:20px}
+.nav button{font:600 15px var(--sans);color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 14px;cursor:pointer}
+.nav button:hover,.nav button:focus-visible{border-color:var(--teal);outline:none}
+
+footer{margin-top:auto;padding:26px 0;color:var(--muted);font-size:14px;border-top:1px solid var(--line)}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px}
+@media (prefers-reduced-motion:reduce){.chip{animation:none}dialog[open]{animation:none}}
+</style>
+</head>
+<body>
+<main>
+  <header class="top wrap">
+    <p class="kicker">&gt; ReDI Workshop</p>
+    <h1>Cybersicherheit</h1>
+    <p class="sub">Erkennen. Abwehren. Sicher bleiben.</p>
+    <span class="hint">👆 <span><b>Klick auf einen Angriff</b> und finde heraus, was er ist und wie du dich schützt.</span></span>
+  </header>
+
+  <section class="wrap" aria-label="Gefahren im Netz">
+    <div class="stage" id="stage">
+      <canvas class="rain" id="rain" aria-hidden="true"></canvas>
+      <svg class="scene" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900"><ellipse cx="800" cy="470" rx="560" ry="250" fill="#39D353" opacity=".06"/><rect x="382" y="312" width="316" height="236" rx="18" fill="#39D353" opacity=".10"/><rect x="388" y="318" width="304" height="224" rx="10" fill="#1C2433" stroke="#8C9BB0" stroke-width="3"/><rect x="400" y="330" width="280" height="200" rx="3" fill="#07140D"/><rect x="528.0" y="542" width="24" height="43" fill="#3A4558"/><rect x="485.0" y="580" width="110" height="10" rx="4" fill="#3A4558"/><text x="414" y="356" font-family="DejaVu Sans Mono, monospace" font-size="15" font-weight="400" fill="#39D353" text-anchor="start" opacity="1">$ nmap 10.0.0.0/24</text><text x="414" y="378" font-family="DejaVu Sans Mono, monospace" font-size="15" font-weight="400" fill="#9BF5AC" text-anchor="start" opacity="1">scanning ...</text><text x="414" y="400" font-family="DejaVu Sans Mono, monospace" font-size="15" font-weight="400" fill="#39D353" text-anchor="start" opacity="1">22/tcp   open  ssh</text><text x="414" y="422" font-family="DejaVu Sans Mono, monospace" font-size="15" font-weight="400" fill="#39D353" text-anchor="start" opacity="1">80/tcp   open  http</text><text x="414" y="444" font-family="DejaVu Sans Mono, monospace" font-size="15" font-weight="400" fill="#39D353" text-anchor="start" opacity="1">443/tcp  open  https</text><text x="414" y="466" font-family="DejaVu Sans Mono, monospace" font-size="15" font-weight="400" fill="#EA5B25" text-anchor="start" opacity="1">$ hydra -l admin</text><text x="414" y="488" font-family="DejaVu Sans Mono, monospace" font-size="15" font-weight="400" fill="#FF8A65" text-anchor="start" opacity="1">[try] 123456</text><text x="414" y="510" font-family="DejaVu Sans Mono, monospace" font-size="15" font-weight="400" fill="#FF8A65" text-anchor="start" opacity="1">[try] passwort</text><rect x="652" y="272" width="336" height="266" rx="18" fill="#39D353" opacity=".10"/><rect x="658" y="278" width="324" height="254" rx="10" fill="#1C2433" stroke="#8C9BB0" stroke-width="3"/><rect x="670" y="290" width="300" height="230" rx="3" fill="#07140D"/><rect x="808.0" y="532" width="24" height="53" fill="#3A4558"/><rect x="765.0" y="580" width="110" height="10" rx="4" fill="#3A4558"/><rect x="670" y="290" width="300" height="30" fill="#0F2A1C"/><text x="682" y="311" font-family="DejaVu Sans Mono, monospace" font-size="15" font-weight="700" fill="#9BF5AC" text-anchor="start" opacity="1">login.exe</text><text x="690" y="360" font-family="DejaVu Sans Mono, monospace" font-size="17" font-weight="400" fill="#39D353" text-anchor="start" opacity="1">user: luca.b</text><text x="690" y="390" font-family="DejaVu Sans Mono, monospace" font-size="17" font-weight="400" fill="#39D353" text-anchor="start" opacity="1">pass: ********</text><rect x="690" y="412" width="260" height="16" rx="4" fill="#0F2A1C" stroke="#39D353" stroke-width="1.5"/><rect x="692" y="414" width="256" height="12" rx="3" fill="#39D353"/><rect x="700" y="446" width="240" height="44" rx="6" fill="#2E9E5B"/><text x="820.0" y="475" font-family="DejaVu Sans Mono, monospace" font-size="18" font-weight="800" fill="#F3F6FA" text-anchor="middle" opacity="1">ACCESS GRANTED</text><rect x="942" y="312" width="316" height="236" rx="18" fill="#39D353" opacity=".10"/><rect x="948" y="318" width="304" height="224" rx="10" fill="#1C2433" stroke="#8C9BB0" stroke-width="3"/><rect x="960" y="330" width="280" height="200" rx="3" fill="#07140D"/><rect x="1088.0" y="542" width="24" height="43" fill="#3A4558"/><rect x="1045.0" y="580" width="110" height="10" rx="4" fill="#3A4558"/><text x="974" y="356" font-family="DejaVu Sans Mono, monospace" font-size="15" font-weight="700" fill="#9BF5AC" text-anchor="start" opacity="1">traffic.log</text><path d="M972,490 L997,465 L1022,480 L1047,430 L1072,450 L1097,410 L1122,440 L1147,400 L1172,425 L1197,390 L1217,415" fill="none" stroke="#39D353" stroke-width="3"/><rect x="974" y="498" width="26" height="20" fill="#58ADC5" opacity=".85"/><rect x="1016" y="489" width="26" height="29" fill="#58ADC5" opacity=".85"/><rect x="1058" y="480" width="26" height="38" fill="#58ADC5" opacity=".85"/><rect x="1100" y="471" width="26" height="47" fill="#58ADC5" opacity=".85"/><rect x="1142" y="462" width="26" height="56" fill="#58ADC5" opacity=".85"/><rect x="1184" y="513" width="26" height="5" fill="#58ADC5" opacity=".85"/><path d="M330,585 L1290,585 L1360,655 L260,655 Z" fill="#2B3547" stroke="#4A586E" stroke-width="2"/><rect x="260" y="655" width="1100" height="20" fill="#1A2232"/><rect x="300" y="675" width="24" height="225" fill="#1A2232"/><rect x="1296" y="675" width="24" height="225" fill="#1A2232"/><path d="M560,600 L760,600 L770,628 L548,628 Z" fill="#11161F" stroke="#39D353" stroke-width="2" stroke-opacity=".6"/><rect x="560" y="605" width="12" height="4" fill="#39D353" opacity=".45"/><rect x="576" y="605" width="12" height="4" fill="#39D353" opacity=".45"/><rect x="592" y="605" width="12" height="4" fill="#39D353" opacity=".45"/><rect x="608" y="605" width="12" height="4" fill="#39D353" opacity=".45"/><rect x="624" y="605" width="12" height="4" fill="#39D353" opacity=".45"/><rect x="640" y="605" width="12" height="4" fill="#39D353" opacity=".45"/><rect x="656" y="605" width="12" height="4" fill="#39D353" opacity=".45"/><rect x="672" y="605" width="12" height="4" fill="#39D353" opacity=".45"/><rect x="688" y="605" width="12" height="4" fill="#39D353" opacity=".45"/><rect x="704" y="605" width="12" height="4" fill="#39D353" opacity=".45"/><rect x="720" y="605" width="12" height="4" fill="#39D353" opacity=".45"/><rect x="736" y="605" width="12" height="4" fill="#39D353" opacity=".45"/><rect x="562" y="612" width="12" height="4" fill="#39D353" opacity=".45"/><rect x="578" y="612" width="12" height="4" fill="#39D353" opacity=".45"/><rect x="594" y="612" width="12" height="4" fill="#39D353" opacity=".45"/><rect x="610" y="612" width="12" height="4" fill="#39D353" opacity=".45"/><rect x="626" y="612" width="12" height="4" fill="#39D353" opacity=".45"/><rect x="642" y="612" width="12" height="4" fill="#39D353" opacity=".45"/><rect x="658" y="612" width="12" height="4" fill="#39D353" opacity=".45"/><rect x="674" y="612" width="12" height="4" fill="#39D353" opacity=".45"/><rect x="690" y="612" width="12" height="4" fill="#39D353" opacity=".45"/><rect x="706" y="612" width="12" height="4" fill="#39D353" opacity=".45"/><rect x="722" y="612" width="12" height="4" fill="#39D353" opacity=".45"/><rect x="738" y="612" width="12" height="4" fill="#39D353" opacity=".45"/><rect x="564" y="619" width="12" height="4" fill="#39D353" opacity=".45"/><rect x="580" y="619" width="12" height="4" fill="#39D353" opacity=".45"/><rect x="596" y="619" width="12" height="4" fill="#39D353" opacity=".45"/><rect x="612" y="619" width="12" height="4" fill="#39D353" opacity=".45"/><rect x="628" y="619" width="12" height="4" fill="#39D353" opacity=".45"/><rect x="644" y="619" width="12" height="4" fill="#39D353" opacity=".45"/><rect x="660" y="619" width="12" height="4" fill="#39D353" opacity=".45"/><rect x="676" y="619" width="12" height="4" fill="#39D353" opacity=".45"/><rect x="692" y="619" width="12" height="4" fill="#39D353" opacity=".45"/><rect x="708" y="619" width="12" height="4" fill="#39D353" opacity=".45"/><rect x="724" y="619" width="12" height="4" fill="#39D353" opacity=".45"/><rect x="740" y="619" width="12" height="4" fill="#39D353" opacity=".45"/><ellipse cx="1060" cy="615" rx="16" ry="11" fill="#11161F" stroke="#7F8FA6" stroke-width="2"/><rect x="360" y="590" width="34" height="38" rx="5" fill="#58ADC5"/><path d="M394,598 q16,0 16,12 q0,12 -16,12" fill="none" stroke="#58ADC5" stroke-width="5"/><defs><linearGradient id="hood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B98AE6"/><stop offset="1" stop-color="#7B4FB3"/></linearGradient><linearGradient id="hair" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5A3A2A"/><stop offset="1" stop-color="#2E1C14"/></linearGradient></defs><rect x="700" y="710" width="240" height="240" rx="26" fill="#11161F" stroke="#4A586E" stroke-width="3"/><path d="M660,910 C652,770 705,725 820,725 C935,725 988,770 980,910 Z" fill="url(#hood)" stroke="#4A2878" stroke-width="3"/><path d="M725,740 C730,710 910,710 915,740 C900,795 740,795 725,740 Z" fill="#9F6FD6" stroke="#4A2878" stroke-width="3"/><path d="M750,748 C790,772 850,772 890,748" stroke="#4A2878" stroke-width="3" fill="none"/><rect x="798" y="680" width="44" height="50" rx="10" fill="#C98E6B"/><ellipse cx="820" cy="625" rx="62" ry="70" fill="url(#hair)" stroke="#1E120C" stroke-width="3"/><path d="M780,570 C800,600 840,600 860,570" stroke="#7A5440" stroke-width="3" fill="none" opacity=".7"/><path d="M790,660 C810,630 830,630 850,660" stroke="#7A5440" stroke-width="2.5" fill="none" opacity=".6"/><rect x="806" y="562" width="28" height="14" rx="6" fill="#58ADC5"/><path d="M802,574 C760,600 770,700 800,780 C815,815 840,810 838,770 C830,710 860,610 838,574 Z" fill="url(#hair)" stroke="#1E120C" stroke-width="3"/><path d="M812,600 C790,660 805,730 820,780" stroke="#7A5440" stroke-width="2.5" fill="none" opacity=".7"/><path d="M754,625 C754,535 886,535 886,625" stroke="#58ADC5" stroke-width="10" fill="none" stroke-linecap="round"/><rect x="738" y="600" width="26" height="48" rx="10" fill="#1A2232" stroke="#58ADC5" stroke-width="4"/><rect x="876" y="600" width="26" height="48" rx="10" fill="#1A2232" stroke="#58ADC5" stroke-width="4"/><text x="820" y="880" font-family="DejaVu Sans Mono, monospace" font-size="38" font-weight="800" fill="#FFFFFF" stroke="#3A1E63" stroke-width="3" paint-order="stroke" text-anchor="middle">HACKERIN</text></svg>
+      <svg class="links" viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden="true">
+      <line x1="230" y1="330" x2="348" y2="354"/>
+      <line x1="230" y1="480" x2="348" y2="474"/>
+      <line x1="1000" y1="110" x2="964" y2="178"/>
+      <line x1="1400" y1="290" x2="1284" y2="322"/>
+      <line x1="1400" y1="440" x2="1284" y2="442"/>
+      </svg>
+      <button class="chip" data-id="phishing" style="left:14.37%;top:36.67%"><span class="dot"></span>Phishing</button>
+      <button class="chip" data-id="malware" style="left:14.37%;top:53.33%"><span class="dot"></span>Malware</button>
+      <button class="chip" data-id="hacking" style="left:62.50%;top:12.22%"><span class="dot"></span>Hacking</button>
+      <button class="chip" data-id="cybermobbing" style="left:87.50%;top:32.22%"><span class="dot"></span>Cybermobbing</button>
+      <button class="chip" data-id="cybergrooming" style="left:87.50%;top:48.89%"><span class="dot"></span>Cybergrooming</button>
+    </div>
+    <ul class="list" id="list"></ul>
+    <p class="progress"><span id="count">0 von 5 entdeckt</span><span class="bar"><i id="barfill"></i></span></p>
+    <p class="done" id="done">🎉 Stark! Du kennst jetzt alle fünf Gefahren und weißt, wie du dich schützt.</p>
+  </section>
+</main>
+
+<dialog id="dlg" aria-labelledby="dtitle">
+  <div class="dhead">
+    <div><p id="dkick"></p><h2 id="dtitle"></h2></div>
+    <button class="close" id="close" aria-label="Schließen">✕</button>
+  </div>
+  <div class="dbody" id="dbody"></div>
+</dialog>
+
+<footer>
+  <div class="wrap">
+    <span>ReDI School of Digital Integration · Workshop Cybersicherheit</span>
+    <span>Ivonne Benites · Rafika Tijani</span>
+  </div>
+</footer>
+
+<script>
+const T = {
+  phishing:{
+    kick:"Bedrohung 1 · auch Smishing (SMS) und Vishing (Anruf)",
+    title:"Phishing",
+    what:"Betrüger tun so, als wären sie jemand anderes: ein Spiel, eine Bank, der Support oder sogar deine Mama. Sie wollen, dass du dein Passwort, einen Code oder Geld verrätst.",
+    chat:{from:"gamer.rewards.official",sub:"Nachricht von unbekanntem Konto",msgs:[
+      {t:"GEWINNSPIEL! Du hast 10.000 V-Bucks gewonnen!"},
+      {t:"Nur noch 10 Minuten:",link:"vbucks-free.co/claim"},
+      {t:"Log dich mit Passwort und 2FA-Code ein, dann bekommst du die Coins."}]},
+    flags:["Unbekannter Absender","Zu gut, um wahr zu sein","Zeitdruck","Komischer Link","Will Passwort oder Code"],
+    defendTitle:"Die STOP-Regel",
+    defend:[["S","Sender: Kenne ich den Absender? Sieht die Adresse komisch aus?"],["T","Total toll? Zu schön, um wahr zu sein? Oder sehr eilig?"],
+            ["O","Öffnen? Soll ich einen Link oder eine Datei öffnen?"],["P","Persönlich: Will jemand Passwort, Code, Fotos oder Adresse?"]],
+    note:"Einmal „Ja“? Nicht klicken, nicht antworten, eine Vertrauensperson fragen."
+  },
+  malware:{
+    kick:"Bedrohung 2 · auch Ransomware",
+    title:"Malware",
+    what:"Malware ist ein böses Programm. Es versteckt sich oft in „kostenlosen“ Cheats, Mods, Apps oder Filmen. Ransomware sperrt alle deine Dateien und verlangt Geld.",
+    chat:{from:"free-game-hacks.xyz",sub:"Download-Seite",msgs:[
+      {t:"FREE Aimbot + Wallhack 2026 · 100 % sicher · kein Virus"},
+      {t:"Datei:",link:"aimbot_setup.exe"},
+      {t:"„Antivirus vorher ausschalten!“"}]},
+    flags:["Fremde Seite, kein offizieller Store","Viele „Download“-Knöpfe","„Antivirus ausschalten“","Gratis, was sonst Geld kostet"],
+    defendTitle:"So schützt du dich",
+    defend:[["1","Offizielle Stores: Apps und Spiele nur aus dem App Store, Google Play oder Steam laden."],
+            ["2","Updates: Sie schließen Sicherheitslücken. Immer installieren."],
+            ["3","Backup: Wichtige Daten regelmäßig sichern, z. B. auf einem USB-Stick, und ihn danach abziehen."]],
+    note:"Mit einem Backup bekommst du deine Daten zurück."
+  },
+  hacking:{
+    kick:"Bedrohung 3",
+    title:"Hacking",
+    what:"Hacking heißt: Jemand kommt ohne Erlaubnis in dein Konto oder Gerät. Oft errät er dein Passwort mit Infos aus deinem Profil.",
+    chat:{from:"luca.b",sub:"Öffentliches Profil",msgs:[
+      {t:"Luca, 13 · Mein Hund Bello · Geburtstag: 3. Mai"},
+      {t:"Passwort erraten:",link:"bello0305 ✔"},
+      {t:"Neue Anmeldung bei deinem Konto. Warst du das?"},
+      {t:"Nachricht von „luca.b“ an Freunde: „Schick mir mal schnell deinen Code!“"}]},
+    flags:["Persönliche Infos im Profil","Kurzes Passwort","Gleiches Passwort überall","Kein MFA"],
+    defendTitle:"Starke Passwörter und MFA",
+    defend:[["1","Mindestens 8 Zeichen, je länger desto besser."],
+            ["2","Nichts Persönliches: kein Geburtstag, kein Haustier, nichts aus deinen Posts."],
+            ["3","Für jedes Konto ein anderes Passwort."],
+            ["4","MFA einschalten: zweiter Schritt mit einem Code, z. B. aus Google Authenticator."]],
+    note:"Codes nie teilen, auch nicht mit Freunden."
+  },
+  cybermobbing:{
+    kick:"Bedrohung 4",
+    title:"Cybermobbing",
+    what:"Cybermobbing heißt: Jemand wird online immer wieder beleidigt, bloßgestellt oder ausgeschlossen, z. B. im Klassenchat.",
+    chat:{from:"Klasse 8b",sub:"27 Mitglieder",msgs:[
+      {t:"@Sam guckt euch mal das Foto an"},{t:"lol so peinlich"},{t:"niemand will dich hier, geh raus"},{t:"hört auf bitte",me:true}]},
+    flags:["Bloßstellen mit Fotos","Auslachen","Ausgrenzen","Gruppendruck"],
+    defendTitle:"Stop – Block – Tell",
+    defend:[["S","Stop: nicht zurückschreiben, Screenshots als Beweis sichern."],
+            ["B","Block: die Person blockieren und in der App melden."],
+            ["T","Tell: Eltern, Lehrkraft oder einer Vertrauensperson erzählen."]],
+    note:"Du schaust nur zu? Nicht mitlachen, nicht weiterleiten. Schreib der Person: „Ich bin auf deiner Seite.“"
+  },
+  cybergrooming:{
+    kick:"Bedrohung 5",
+    title:"Cybergrooming",
+    what:"Ein Erwachsener tut online so, als wäre er auch ein Teenager. Er will dein Vertrauen gewinnen. Oft fängt es in Spielen wie Roblox an. Dann will die Person privat weiterschreiben, z. B. auf Telegram.",
+    chat:{from:"lena_2011",sub:"Roblox-Chat · sagt: 15",msgs:[
+      {t:"Du bist echt anders als die anderen, so reif!"},{t:"Ich schick dir Skins, wenn du willst :)"},
+      {t:"Aber erzähl das niemandem, ok?"},{t:"Schick mal ein Foto von dir"},{t:"Lass uns lieber auf Telegram weiterschreiben"}]},
+    flags:["Viele Komplimente","Geschenke","Geheimnisse","Fragt nach Fotos","Will die App wechseln"],
+    defendTitle:"Stop – Block – Tell",
+    defend:[["S","Stop: nicht antworten, keine Fotos schicken."],
+            ["B","Block: die Person blockieren und melden."],
+            ["T","Tell: einer Vertrauensperson erzählen."]],
+    note:"Es ist nie deine Schuld. Auch nicht, wenn du schon geantwortet hast."
+  }
+};
+const ORDER = Object.keys(T);
+const seen = new Set();
+const dlg = document.getElementById("dlg"), body = document.getElementById("dbody");
+let current = 0, opener = null;
+
+const esc = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function render(id){
+  const d = T[id];
+  document.getElementById("dkick").textContent = d.kick;
+  document.getElementById("dtitle").textContent = d.title;
+  const msgs = d.chat.msgs.map(m => `<div class="msg${m.me?" me":""}">${esc(m.t)}${m.link?` <span class="link">${esc(m.link)}</span>`:""}</div>`).join("");
+  body.innerHTML = `
+    <div class="sec"><h3>Was ist das?</h3><p class="what">${esc(d.what)}</p></div>
+    <div class="sec"><h3>So sieht es aus</h3>
+      <div class="phone"><div class="from"><span class="av"></span><span><b>${esc(d.chat.from)}</b><small>${esc(d.chat.sub)}</small></span></div>${msgs}</div></div>
+    <div class="sec"><h3>Warnsignale</h3><ul class="flags">${d.flags.map(f=>`<li>${esc(f)}</li>`).join("")}</ul></div>
+    <div class="sec defend"><h3>${esc(d.defendTitle)}</h3>
+      <ul>${d.defend.map(([k,v])=>`<li><b>${esc(k)}</b><span>${esc(v)}</span></li>`).join("")}</ul>
+      <p class="note">${esc(d.note)}</p></div>
+    <div class="nav"><button id="prev">← Zurück</button><button id="next">Nächste Gefahr →</button></div>`;
+  document.getElementById("prev").onclick = () => open(ORDER[(current+ORDER.length-1)%ORDER.length]);
+  document.getElementById("next").onclick = () => open(ORDER[(current+1)%ORDER.length]);
+  body.scrollTop = 0;
+}
+
+function open(id, btn){
+  current = ORDER.indexOf(id);
+  if (btn) opener = btn;
+  render(id);
+  seen.add(id);
+  document.querySelectorAll(`[data-id="${id}"]`).forEach(b => b.classList.add("seen"));
+  document.getElementById("count").textContent = `${seen.size} von ${ORDER.length} entdeckt`;
+  document.getElementById("barfill").style.width = (seen.size/ORDER.length*100) + "%";
+  if (seen.size === ORDER.length) document.getElementById("done").classList.add("show");
+  if (!dlg.open) dlg.showModal();
+}
+
+// small-screen list
+const list = document.getElementById("list");
+ORDER.forEach(id => { const li = document.createElement("li"); li.innerHTML = `<button data-id="${id}">${T[id].title}</button>`; list.appendChild(li); });
+document.querySelectorAll("[data-id]").forEach(b => b.addEventListener("click", () => open(b.dataset.id, b)));
+document.getElementById("close").onclick = () => dlg.close();
+dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
+dlg.addEventListener("close", () => opener && opener.focus());
+document.addEventListener("keydown", e => {
+  if (!dlg.open) return;
+  if (e.key === "ArrowRight") open(ORDER[(current+1)%ORDER.length]);
+  if (e.key === "ArrowLeft") open(ORDER[(current+ORDER.length-1)%ORDER.length]);
+});
+
+// slow binary rain behind the scene
+(() => {
+  const c = document.getElementById("rain"), x = c.getContext("2d");
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let cols = [], cell = 18, w = 0, h = 0;
+  function size(){
+    const r = c.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+    w = r.width; h = r.height; c.width = w*dpr; c.height = h*dpr; x.setTransform(dpr,0,0,dpr,0,0);
+    cell = Math.max(12, w/62);
+    const n = Math.floor(w/(cell+6));
+    cols = Array.from({length:n}, (_,i) => ({x:i*(cell+6)+4, y:Math.random()*h, v:.25+Math.random()*.35,
+      len:6+Math.floor(Math.random()*8), on:Math.random()<.7, d:Array.from({length:16},()=>Math.random()<.5?"0":"1")}));
+  }
+  function draw(){
+    x.clearRect(0,0,w,h);
+    x.font = `700 ${cell*.85}px ui-monospace, Consolas, monospace`;
+    for (const k of cols){
+      if (!k.on) continue;
+      for (let j=0;j<k.len;j++){
+        const yy = k.y - j*cell; if (yy < -cell || yy > h+cell) continue;
+        x.fillStyle = j===0 ? "rgba(190,255,200,.95)" : `rgba(57,211,83,${(.75*(1-j/k.len)).toFixed(2)})`;
+        x.fillText(k.d[j%16], k.x, yy);
+      }
+      if (!still){ k.y += k.v*cell/10; if (k.y - k.len*cell > h){ k.y = -Math.random()*h*.3; k.on = Math.random()<.7; }
+        if (Math.random()<.02) k.d[Math.floor(Math.random()*16)] = Math.random()<.5?"0":"1"; }
+    }
+    if (!still) requestAnimationFrame(draw);
+  }
+  size(); addEventListener("resize", () => { size(); if (still) draw(); }); draw();
+})();
+</script>
+</body>
+</html>

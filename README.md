@@ -39,7 +39,7 @@ Open `index.html` in any browser, or visit the live page:
 
 HTML, CSS and vanilla JavaScript.
 
-## Author
+## Authors 
 
 Created by **Ivonne Benites Rodriguez**, MSc Cybersecurity and
 **Rafika Tijani**, Full-Stack Developer.

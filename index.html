@@ -110,7 +110,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px}
 <body>
 <main>
   <header class="top wrap">
-    <p class="kicker">&gt; ReDI Workshop</p>
+    <p class="kicker">&gt; Cyber-Check</p>
     <h1>Cybersicherheit</h1>
     <p class="sub">Erkennen. Abwehren. Sicher bleiben.</p>
     <span class="hint">👆 <span><b>Klick auf einen Angriff</b> und finde heraus, was er ist und wie du dich schützt.</span></span>
@@ -149,8 +149,8 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px}
 
 <footer>
   <div class="wrap">
-    <span>ReDI School of Digital Integration · Workshop Cybersicherheit</span>
-    <span>Ivonne Benites · Rafika Tijani</span>
+    <span>Cyber-Check for Teens · Open Source (MIT)</span>
+    <span>Ivonne Benites Rodriguez</span>
   </div>
 </footer>
 
@@ -291,7 +291,7 @@ document.addEventListener("keydown", e => {
     w = r.width; h = r.height; c.width = w*dpr; c.height = h*dpr; x.setTransform(dpr,0,0,dpr,0,0);
     cell = Math.max(12, w/62);
     const n = Math.floor(w/(cell+6));
-    cols = Array.from({length:n}, (_,i) => ({x:i*(cell+6)+4, y:Math.random()*h, v:.25+Math.random()*.35,
+    cols = Array.from({length:n}, (_,i) => ({x:i*(cell+6)+4, y:Math.random()*h, v:.7+Math.random()*.6,
       len:6+Math.floor(Math.random()*8), on:Math.random()<.7, d:Array.from({length:16},()=>Math.random()<.5?"0":"1")}));
   }
   function draw(){
